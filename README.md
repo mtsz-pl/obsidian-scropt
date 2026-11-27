@@ -28,7 +28,6 @@ done
 ## Budowanie i instalacja
 
 ```sh
-make lint # formatuje kod
 make build # buduje plugin
 make deploy VAULT=/ścieżka/do/skarbca # kopiuje zbudowany plugin do `VAULT/.obsidian/plugins/scropt/`
 ```

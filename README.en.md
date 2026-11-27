@@ -28,7 +28,6 @@ done
 ## Build and install
 
 ```sh
-make lint # formats the code
 make build # builds the plugin
 make deploy VAULT=/path/to/vault # copies the built plugin to `VAULT/.obsidian/plugins/scropt/`
 ```
