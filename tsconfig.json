@@ -17,6 +17,7 @@
 		"isolatedModules": true
 	},
 	"include": [
-		"main.ts"
+		"main.ts",
+		"i18n.ts"
 	]
 }

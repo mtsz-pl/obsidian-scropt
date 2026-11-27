@@ -1,5 +1,6 @@
 import { FileSystemAdapter, Plugin, Notice, setIcon } from "obsidian";
 import { spawn, type ChildProcess } from "child_process";
+import { getTranslations } from "./i18n";
 
 function resolveShell(command: string): [shell: string, args: string[]] {
 	if (process.platform === "win32") {
@@ -21,6 +22,7 @@ function makeButton(cls: string, inset: string, label: string, icon: string): HT
 
 export default class Scropt extends Plugin {
 	private processes = new Map<HTMLElement, ChildProcess>();
+	private readonly t = getTranslations();
 
 	onload() {
 		const observer = new MutationObserver(() => this.addRunButtons());
@@ -38,7 +40,7 @@ export default class Scropt extends Plugin {
 		activeDocument.querySelectorAll<HTMLElement>("pre.language-bash").forEach(pre => {
 			if (pre.querySelector(".run-button")) return;
 			const code = pre.querySelector("code")?.textContent?.trim() ?? "";
-			const button = makeButton("run-button", "30px", "Run command", "terminal");
+			const button = makeButton("run-button", "30px", this.t.runCommand, "terminal");
 			button.addEventListener("click", () => this.runCommand(code, pre.parentElement!));
 			pre.appendChild(button);
 		});
@@ -56,13 +58,13 @@ export default class Scropt extends Plugin {
 		output.textContent = "";
 		container.appendChild(pre);
 
-		const closeButton = makeButton("close-button", "0px", "Close output", "x");
+		const closeButton = makeButton("close-button", "0px", this.t.closeOutput, "x");
 		closeButton.addEventListener("click", () => pre.remove());
 		pre.appendChild(closeButton);
 
 		const adapter = this.app.vault.adapter;
 		if (!(adapter instanceof FileSystemAdapter)) {
-			new Notice("Runsh działa tylko na Obsidian Desktop");
+			new Notice(this.t.desktopOnly);
 			return;
 		}
 
@@ -74,7 +76,7 @@ export default class Scropt extends Plugin {
 		});
 		this.processes.set(container, child);
 
-		const killButton = makeButton("kill-button", "30px", "Kill process", "square");
+		const killButton = makeButton("kill-button", "30px", this.t.killProcess, "square");
 		pre.appendChild(killButton);
 
 		killButton.addEventListener("click", () => {
@@ -96,7 +98,7 @@ export default class Scropt extends Plugin {
 
 		child.on("close", code => {
 			if (this.processes.get(container) === child) this.processes.delete(container);
-			output.textContent += `Exit code: ${code}`;
+			output.textContent += this.t.exitCode(code);
 		});
 	}
 }
