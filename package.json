@@ -1,6 +1,6 @@
 {
 	"name": "scropt",
-	"version": "0.0.1",
+	"version": "1.0.0",
 	"description": "Create buttons that run shell commands from your code blocks.",
 	"main": "main.js",
 	"scripts": {
