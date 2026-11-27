@@ -20,6 +20,19 @@ export default defineConfig([
 			"import/no-duplicates": ["error", { "prefer-inline": true }],
 			// Omit braces for single-line bodies; require them for multi-line.
 			curly: ["error", "multi-line"],
+			// Blank lines around declarations, returns, and functions.
+			"padding-line-between-statements": [
+				"error",
+				{ blankLine: "always", prev: ["const", "let", "var", "expression"], next: "return" },
+				{ blankLine: "always", prev: ["const", "let", "var"], next: "*" },
+				{ blankLine: "any", prev: ["const", "let", "var"], next: ["const", "let", "var"] },
+				{ blankLine: "always", prev: "*", next: "function" },
+				{ blankLine: "always", prev: "function", next: "*" },
+				{ blankLine: "always", prev: "import", next: "*" },
+				{ blankLine: "never", prev: "import", next: "import" },
+				{ blankLine: "always", prev: "export", next: "*" },
+			],
+			"lines-between-class-members": "error",
 		},
 	},
 ]);
