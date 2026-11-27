@@ -1,4 +1,4 @@
-import { FileSystemAdapter, Plugin, Notice, setIcon } from "obsidian";
+import { Plugin, setIcon, type FileSystemAdapter } from "obsidian";
 import { spawn, type ChildProcess } from "child_process";
 import { getTranslations } from "./i18n";
 import { AnsiStripper } from "./ansi";
@@ -68,7 +68,7 @@ export default class Scropt extends Plugin {
 		this.processes.delete(codeBlock);
 
 		const previous = codeBlock.nextElementSibling;
-		if (previous?.instanceOf(HTMLElement) && previous.matches("pre.run-output")) previous.remove();
+		if (previous?.matches("pre.run-output")) previous.remove();
 
 		const outputEl = createEl("pre", { cls: "run-output" });
 		const output = outputEl.createEl("code");
@@ -78,11 +78,7 @@ export default class Scropt extends Plugin {
 		closeButton.addEventListener("click", () => outputEl.remove());
 		outputEl.appendChild(closeButton);
 
-		const adapter = this.app.vault.adapter;
-		if (!(adapter instanceof FileSystemAdapter)) {
-			new Notice(this.t.desktopOnly);
-			return;
-		}
+		const adapter = this.app.vault.adapter as FileSystemAdapter;
 
 		const [shell, args] = resolveShell(command);
 
@@ -97,15 +93,15 @@ export default class Scropt extends Plugin {
 		const stderr = new AnsiStripper();
 
 		child.stdout.on("data", (data: Buffer) => {
-			output.textContent += stdout.push(data.toString());
+			output.appendText(stdout.push(data.toString()));
 		});
 
 		child.stderr.on("data", (data: Buffer) => {
-			output.textContent += stderr.push(data.toString());
+			output.appendText(stderr.push(data.toString()));
 		});
 
 		child.on("error", error => {
-			output.textContent += error.message;
+			output.appendText(error.message);
 		});
 
 		child.on("close", code => {
@@ -113,8 +109,8 @@ export default class Scropt extends Plugin {
 				this.processes.delete(codeBlock);
 				this.setRunButtonState(button, false);
 			}
-			if (output.textContent && !output.textContent.endsWith("\n")) output.textContent += "\n";
-			output.textContent += this.t.exitCode(code);
+			if (output.textContent && !output.textContent.endsWith("\n")) output.appendText("\n");
+			output.appendText(this.t.exitCode(code));
 		});
 	}
 }
