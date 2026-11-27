@@ -8,6 +8,17 @@ function resolveShell(command: string): [shell: string, args: string[]] {
 	return [process.env.SHELL || "/bin/sh", ["-lc", command]];
 }
 
+function makeButton(cls: string, inset: string, label: string, icon: string): HTMLButtonElement {
+	const button = createEl("button");
+	button.className = cls + " copy-code-button";
+	button.style.setProperty("inset-inline-end", inset);
+	button.setAttribute("aria-label", label);
+	button.setAttribute("data-tooltip", label);
+	button.type = "button";
+	setIcon(button, icon);
+	return button;
+}
+
 export default class Scropt extends Plugin {
 	private processes = new Map<HTMLElement, ChildProcess>();
 
@@ -27,21 +38,10 @@ export default class Scropt extends Plugin {
 		activeDocument.querySelectorAll<HTMLElement>("pre.language-bash").forEach(pre => {
 			if (pre.querySelector(".run-button")) return;
 			const code = pre.querySelector("code")?.textContent?.trim() ?? "";
-			const button = this.makeButton("run-button", "30px", "Run command", "terminal");
+			const button = makeButton("run-button", "30px", "Run command", "terminal");
 			button.addEventListener("click", () => this.runCommand(code, pre.parentElement!));
 			pre.appendChild(button);
 		});
-	}
-
-	private makeButton(cls: string, inset: string, label: string, icon: string): HTMLButtonElement {
-		const button = createEl("button");
-		button.className = cls + " copy-code-button";
-		button.style.setProperty("inset-inline-end", inset);
-		button.setAttribute("aria-label", label);
-		button.setAttribute("data-tooltip", label);
-		button.type = "button";
-		setIcon(button, icon);
-		return button;
 	}
 
 	private runCommand(command: string, container: HTMLElement) {
@@ -56,7 +56,7 @@ export default class Scropt extends Plugin {
 		output.textContent = "";
 		container.appendChild(pre);
 
-		const closeButton = this.makeButton("close-button", "0px", "Close output", "x");
+		const closeButton = makeButton("close-button", "0px", "Close output", "x");
 		closeButton.addEventListener("click", () => pre.remove());
 		pre.appendChild(closeButton);
 
@@ -74,7 +74,7 @@ export default class Scropt extends Plugin {
 		});
 		this.processes.set(container, child);
 
-		const killButton = this.makeButton("kill-button", "30px", "Kill process", "square");
+		const killButton = makeButton("kill-button", "30px", "Kill process", "square");
 		pre.appendChild(killButton);
 
 		killButton.addEventListener("click", () => {
