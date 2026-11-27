@@ -75,7 +75,7 @@ export default class Scropt extends Plugin {
 
 	private addRunButton = (pre: HTMLElement) => {
 		if (pre.querySelector(".run-button")) return;
-		const code = pre.querySelector("code")?.textContent?.trim() ?? "";
+		const code = pre.querySelector("code")?.textContent ?? "";
 		const button = createButton("run-button", "30px", this.t.runCommand, "terminal");
 
 		button.addEventListener("click", () => {
