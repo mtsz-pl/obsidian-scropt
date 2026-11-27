@@ -38,11 +38,13 @@ export default class Scropt extends Plugin {
 	private addRunButtons() {
 		activeDocument
 			.querySelectorAll<HTMLElement>("pre.language-bash")
-			.forEach(this.addRunButton);
+			.forEach(pre => {
+				if (pre.querySelector(".run-button")) return;
+				this.addRunButton(pre);
+			});
 	}
 
-	private addRunButton = (pre: HTMLElement) => {
-		if (pre.querySelector(".run-button")) return;
+	private addRunButton(pre: HTMLElement) {
 		const code = pre.querySelector("code")?.textContent?.trim() ?? "";
 		const container = pre.parentElement!;
 		const button = makeButton("run-button", "30px", this.t.runCommand, "terminal");
@@ -52,7 +54,7 @@ export default class Scropt extends Plugin {
 			else this.runCommand(code, container, button);
 		});
 		pre.appendChild(button);
-	};
+	}
 
 	private setRunButtonState(button: HTMLButtonElement, running: boolean) {
 		const label = running ? this.t.stopProcess : this.t.runCommand;
