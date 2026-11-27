@@ -36,6 +36,10 @@ make deploy VAULT=/ścieżka/do/skarbca # kopiuje zbudowany plugin do `VAULT/.ob
 
 **Scropt wykonuje dowolne polecenia powłoki pochodzące z notatek.** Nie ma okna potwierdzenia ani piaskownicy. Uruchamiaj tylko polecenia, które rozumiesz i którym ufasz. Polecenia działają z uprawnieniami Obsidiana.
 
+## Lustrzane kopie
+
+To repozytorium jest źródłem prawdy i jest kopiowane do [GitHub](https://github.com/mtsz-pl/obsidian-scropt) za pomocą mechanizmu push mirror Codeberg. Wydania na GitHubie służą do dystrybucji w Obsidianie.
+
 ## Licencja
 
 MIT. Zobacz [LICENSE](LICENSE).

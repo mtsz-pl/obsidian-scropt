@@ -40,6 +40,10 @@ make deploy VAULT=/path/to/vault # copies the built plugin to `VAULT/.obsidian/p
 
 **Scropt executes arbitrary shell commands taken from your notes.** There is no confirmation dialog and no sandbox. Only run commands you understand and trust. Commands run with Obsidian's permissions.
 
+## Mirrors
+
+This repository is the source of truth and is mirrored to [GitHub](https://github.com/mtsz-pl/obsidian-scropt) using Codeberg's push mirror. GitHub releases are used for Obsidian distribution.
+
 ## License
 
 MIT. See [LICENSE](LICENSE).
