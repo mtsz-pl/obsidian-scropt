@@ -8,7 +8,7 @@ function resolveShell(command: string): [shell: string, args: string[]] {
 	return [process.env.SHELL || "/bin/sh", ["-lc", command]];
 }
 
-function makeButton(cls: string, inset: string, label: string, icon: string): HTMLButtonElement {
+function createButton(cls: string, inset: string, label: string, icon: string): HTMLButtonElement {
 	const button = createEl("button");
 	button.className = cls + " copy-code-button";
 	button.style.setProperty("inset-inline-end", inset);
@@ -17,6 +17,15 @@ function makeButton(cls: string, inset: string, label: string, icon: string): HT
 	button.type = "button";
 	setIcon(button, icon);
 	return button;
+}
+
+function createOutput(closeLabel: string): { container: HTMLPreElement; code: HTMLElement } {
+	const container = createEl("pre", { cls: "run-output" });
+	const code = container.createEl("code");
+	const closeButton = createButton("close-button", "0px", closeLabel, "x");
+	closeButton.addEventListener("click", () => container.remove());
+	container.appendChild(closeButton);
+	return { container, code };
 }
 
 export default class Scropt extends Plugin {
@@ -44,7 +53,7 @@ export default class Scropt extends Plugin {
 	private addRunButton = (pre: HTMLElement) => {
 		if (pre.querySelector(".run-button")) return;
 		const code = pre.querySelector("code")?.textContent?.trim() ?? "";
-		const button = makeButton("run-button", "30px", this.t.runCommand, "terminal");
+		const button = createButton("run-button", "30px", this.t.runCommand, "terminal");
 		button.addEventListener("click", () => {
 			const child = this.processes.get(pre);
 			if (child) child.kill("SIGTERM");
@@ -68,13 +77,8 @@ export default class Scropt extends Plugin {
 		const previous = codeBlock.nextElementSibling;
 		if (previous?.matches("pre.run-output")) previous.remove();
 
-		const outputEl = createEl("pre", { cls: "run-output" });
-		const output = outputEl.createEl("code");
-		codeBlock.insertAdjacentElement("afterend", outputEl);
-
-		const closeButton = makeButton("close-button", "0px", this.t.closeOutput, "x");
-		closeButton.addEventListener("click", () => outputEl.remove());
-		outputEl.appendChild(closeButton);
+		const { container, code } = createOutput(this.t.closeOutput);
+		codeBlock.insertAdjacentElement("afterend", container);
 
 		const adapter = this.app.vault.adapter as FileSystemAdapter;
 
@@ -91,24 +95,24 @@ export default class Scropt extends Plugin {
 		const stderr = new AnsiStripper();
 
 		child.stdout.on("data", (data: Buffer) => {
-			output.appendText(stdout.push(data.toString()));
+			code.appendText(stdout.push(data.toString()));
 		});
 
 		child.stderr.on("data", (data: Buffer) => {
-			output.appendText(stderr.push(data.toString()));
+			code.appendText(stderr.push(data.toString()));
 		});
 
 		child.on("error", error => {
-			output.appendText(error.message);
+			code.appendText(error.message);
 		});
 
-		child.on("close", code => {
+		child.on("close", exitCode => {
 			if (this.processes.get(codeBlock) === child) {
 				this.processes.delete(codeBlock);
 				this.setRunButtonState(button, false);
 			}
-			if (output.textContent && !output.textContent.endsWith("\n")) output.appendText("\n");
-			output.appendText(this.t.exitCode(code));
+			if (code.textContent && !code.textContent.endsWith("\n")) code.appendText("\n");
+			code.appendText(this.t.exitCode(exitCode));
 		});
 	}
 }
