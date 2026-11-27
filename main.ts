@@ -1,6 +1,13 @@
 import { FileSystemAdapter, Plugin, Notice, setIcon } from "obsidian";
 import { spawn, type ChildProcess } from "child_process";
 
+function resolveShell(command: string): [shell: string, args: string[]] {
+	if (process.platform === "win32") {
+		return [process.env.ComSpec || "cmd.exe", ["/c", command]];
+	}
+	return [process.env.SHELL || "/bin/sh", ["-lc", command]];
+}
+
 export default class Scropt extends Plugin {
 	private processes = new Map<HTMLElement, ChildProcess>();
 
@@ -19,8 +26,7 @@ export default class Scropt extends Plugin {
 	private addRunButtons() {
 		activeDocument.querySelectorAll<HTMLElement>("pre.language-bash").forEach(pre => {
 			if (pre.querySelector(".run-button")) return;
-			const code = pre.querySelector("code")?.textContent?.trim();
-			if (!code) return;
+			const code = pre.querySelector("code")?.textContent?.trim() ?? "";
 			const button = this.makeButton("run-button", "30px", "Run command", "terminal");
 			button.addEventListener("click", () => this.runCommand(code, pre.parentElement!));
 			pre.appendChild(button);
@@ -60,34 +66,36 @@ export default class Scropt extends Plugin {
 			return;
 		}
 
-		const process = spawn("/bin/zsh", ["-lc", command], {
+		const [shell, args] = resolveShell(command);
+
+		const child = spawn(shell, args, {
 			cwd: adapter.getBasePath(),
 			stdio: ["ignore", "pipe", "pipe"]
 		});
-		this.processes.set(container, process);
+		this.processes.set(container, child);
 
 		const killButton = this.makeButton("kill-button", "30px", "Kill process", "square");
 		pre.appendChild(killButton);
 
 		killButton.addEventListener("click", () => {
-			process.kill("SIGTERM");
+			child.kill("SIGTERM");
 		});
 
 
-		process.stdout.on("data", (data: Buffer) => {
+		child.stdout.on("data", (data: Buffer) => {
 			output.textContent += data.toString();
 		});
 
-		process.stderr.on("data", (data: Buffer) => {
+		child.stderr.on("data", (data: Buffer) => {
 			output.textContent += data.toString();
 		});
 
-		process.on("error", error => {
+		child.on("error", error => {
 			output.textContent += error.message;
 		});
 
-		process.on("close", code => {
-			if (this.processes.get(container) === process) this.processes.delete(container);
+		child.on("close", code => {
+			if (this.processes.get(container) === child) this.processes.delete(container);
 			output.textContent += `Exit code: ${code}`;
 		});
 	}
