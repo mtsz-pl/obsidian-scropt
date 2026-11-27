@@ -17,8 +17,6 @@
 		"isolatedModules": true
 	},
 	"include": [
-		"main.ts",
-		"i18n.ts",
-		"ansi.ts"
+		"src"
 	]
 }
