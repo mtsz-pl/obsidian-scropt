@@ -6,7 +6,7 @@
 	"scripts": {
 		"dev": "npx --yes esbuild@0.17.3 main.ts --bundle --format=cjs --sourcemap=inline --watch --external:obsidian --external:child_process --outfile=main.js",
 		"build": "npx --yes esbuild@0.17.3 main.ts --bundle --minify --format=cjs --external:obsidian --external:child_process --outfile=main.js",
-		"lint": "eslint ."
+		"lint": "eslint . --fix"
 	},
 	"author": "mtsz.pl",
 	"license": "MIT",

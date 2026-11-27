@@ -18,6 +18,8 @@ export default defineConfig([
 			"obsidianmd/no-nodejs-modules": "off",
 			// Merge value and type imports from the same module.
 			"import/no-duplicates": ["error", { "prefer-inline": true }],
+			// Omit braces for single-line bodies; require them for multi-line.
+			curly: ["error", "multi-line"],
 		},
 	},
 ]);

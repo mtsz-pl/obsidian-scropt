@@ -4,9 +4,7 @@ import { getTranslations } from "./i18n";
 import { AnsiStripper } from "./ansi";
 
 function resolveShell(command: string): [shell: string, args: string[]] {
-	if (process.platform === "win32") {
-		return [process.env.ComSpec || "cmd.exe", ["/c", command]];
-	}
+	if (process.platform === "win32") return [process.env.ComSpec || "cmd.exe", ["/c", command]];
 	return [process.env.SHELL || "/bin/sh", ["-lc", command]];
 }
 
@@ -50,11 +48,8 @@ export default class Scropt extends Plugin {
 		const button = makeButton("run-button", "30px", this.t.runCommand, "terminal");
 		button.addEventListener("click", () => {
 			const child = this.processes.get(container);
-			if (child) {
-				child.kill("SIGTERM");
-			} else {
-				this.runCommand(code, container, button);
-			}
+			if (child) child.kill("SIGTERM");
+			else this.runCommand(code, container, button);
 		});
 		pre.appendChild(button);
 	};
