@@ -41,13 +41,29 @@ export default class Scropt extends Plugin {
 		activeDocument.querySelectorAll<HTMLElement>("pre.language-bash").forEach(pre => {
 			if (pre.querySelector(".run-button")) return;
 			const code = pre.querySelector("code")?.textContent?.trim() ?? "";
+			const container = pre.parentElement!;
 			const button = makeButton("run-button", "30px", this.t.runCommand, "terminal");
-			button.addEventListener("click", () => this.runCommand(code, pre.parentElement!));
+			button.addEventListener("click", () => {
+				const child = this.processes.get(container);
+				if (child) {
+					child.kill("SIGTERM");
+				} else {
+					this.runCommand(code, container, button);
+				}
+			});
 			pre.appendChild(button);
 		});
 	}
 
-	private runCommand(command: string, container: HTMLElement) {
+	private setRunButtonState(button: HTMLButtonElement, running: boolean) {
+		const label = running ? this.t.stopProcess : this.t.runCommand;
+		button.setAttribute("aria-label", label);
+		button.setAttribute("data-tooltip", label);
+		button.empty();
+		setIcon(button, running ? "square" : "terminal");
+	}
+
+	private runCommand(command: string, container: HTMLElement, button: HTMLButtonElement) {
 		this.processes.get(container)?.kill("SIGTERM");
 		this.processes.delete(container);
 
@@ -76,14 +92,7 @@ export default class Scropt extends Plugin {
 			stdio: ["ignore", "pipe", "pipe"]
 		});
 		this.processes.set(container, child);
-
-		const killButton = makeButton("kill-button", "30px", this.t.killProcess, "square");
-		pre.appendChild(killButton);
-
-		killButton.addEventListener("click", () => {
-			child.kill("SIGTERM");
-		});
-
+		this.setRunButtonState(button, true);
 
 		const stdout = new AnsiStripper();
 		const stderr = new AnsiStripper();
@@ -101,7 +110,10 @@ export default class Scropt extends Plugin {
 		});
 
 		child.on("close", code => {
-			if (this.processes.get(container) === child) this.processes.delete(container);
+			if (this.processes.get(container) === child) {
+				this.processes.delete(container);
+				this.setRunButtonState(button, false);
+			}
 			if (output.textContent && !output.textContent.endsWith("\n")) output.textContent += "\n";
 			output.textContent += this.t.exitCode(code);
 		});

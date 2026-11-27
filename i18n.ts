@@ -3,7 +3,7 @@ import { getLanguage } from "obsidian";
 export interface Translations {
 	runCommand: string;
 	closeOutput: string;
-	killProcess: string;
+	stopProcess: string;
 	desktopOnly: string;
 	exitCode: (code: number | null) => string;
 }
@@ -11,7 +11,7 @@ export interface Translations {
 const en: Translations = {
 	runCommand: "Run command",
 	closeOutput: "Close output",
-	killProcess: "Kill process",
+	stopProcess: "Stop process",
 	desktopOnly: "Scropt works only on Obsidian Desktop.",
 	exitCode: code => `Exit code: ${code}`,
 };
@@ -19,7 +19,7 @@ const en: Translations = {
 const pl: Translations = {
 	runCommand: "Uruchom polecenie",
 	closeOutput: "Zamknij wyjście",
-	killProcess: "Zatrzymaj proces",
+	stopProcess: "Zatrzymaj proces",
 	desktopOnly: "Scropt działa tylko na Obsidian Desktop.",
 	exitCode: code => `Kod wyjścia: ${code}`,
 };
