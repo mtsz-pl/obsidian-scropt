@@ -11,7 +11,7 @@ Uruchamiaj skrypty w Obsidianie. Działa tylko na komputerze.
 
 ## Zasada działania
 
-Na każdym bloku `bash`, w prawym górnym rogu pojawia się przycisk uruchamiania. Kliknij, aby uruchomić polecenie; kliknij ponownie, aby je zatrzymać. Wynik pojawia się pod blokiem.
+Na każdym bloku `bash`, w prawym górnym rogu pojawia się przycisk uruchamiania. Kliknij, aby uruchomić polecenie; kliknij ponownie, aby je zatrzymać. Zatrzymanie kończy polecenie i jego procesy potomne. Wynik pojawia się pod blokiem.
 
 ````md
 ```bash
@@ -40,4 +40,4 @@ make deploy VAULT=/ścieżka/do/skarbca # kopiuje zbudowany plugin do `VAULT/.ob
 
 MIT. Zobacz [LICENSE](LICENSE).
 
-Wtyczka zawiera [ansi-regex](https://github.com/chalk/ansi-regex), MIT © Sindre Sorhus.
+Wtyczka zawiera [ansi-regex](https://github.com/chalk/ansi-regex), MIT © Sindre Sorhus, oraz [tree-kill](https://github.com/pkrumins/tree-kill), MIT © Peter Krumins.

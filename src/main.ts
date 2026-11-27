@@ -1,23 +1,29 @@
 import { Plugin, setIcon, setTooltip, type FileSystemAdapter } from "obsidian";
 import { spawn, type ChildProcess } from "child_process";
-import ansiRegex from "ansi-regex";
 import { getTranslations } from "./i18n";
+import ansiRegex from "ansi-regex";
+import treeKill from "tree-kill";
 
 const ANSI_PATTERN = ansiRegex();
-
-function stripAnsi(text: string): string {
-	return text.replace(ANSI_PATTERN, "");
-}
-
 const MAX_LINES = 100;
 
 function appendOutput(code: HTMLElement, text: string): void {
-	code.appendText(text);
+	code.appendText(text.replace(ANSI_PATTERN, ""));
+
 	const output = code.textContent ?? "";
 	const lines = output.split("\n");
 	const limit = output.endsWith("\n") ? MAX_LINES + 1 : MAX_LINES;
 
 	if (lines.length > limit) code.setText(lines.slice(-limit).join("\n"));
+}
+
+function killProcess(child: ChildProcess): void {
+	const pid = child.pid;
+
+	if (!pid) return;
+
+	treeKill(pid, "SIGTERM", () => {});
+	setTimeout(() => treeKill(pid, "SIGKILL", () => {}), 2000);
 }
 
 function resolveShell(command: string): [shell: string, args: string[]] {
@@ -63,7 +69,7 @@ export default class Scropt extends Plugin {
 	}
 
 	onunload() {
-		for (const process of this.processes.values()) process.kill("SIGTERM");
+		for (const process of this.processes.values()) killProcess(process);
 		this.processes.clear();
 	}
 
@@ -81,7 +87,7 @@ export default class Scropt extends Plugin {
 		button.addEventListener("click", () => {
 			const child = this.processes.get(pre);
 
-			if (child) child.kill("SIGTERM");
+			if (child) killProcess(child);
 			else this.runCommand(code, pre, button);
 		});
 		pre.appendChild(button);
@@ -112,10 +118,10 @@ export default class Scropt extends Plugin {
 		this.processes.set(codeBlock, child);
 		this.setRunButtonState(button, true);
 		child.stdout.on("data", (data: Buffer) => {
-			appendOutput(code, stripAnsi(data.toString()));
+			appendOutput(code, data.toString());
 		});
 		child.stderr.on("data", (data: Buffer) => {
-			appendOutput(code, stripAnsi(data.toString()));
+			appendOutput(code, data.toString());
 		});
 		child.on("error", error => {
 			appendOutput(code, error.message);

@@ -15,7 +15,7 @@ Install **Scropt** from Community plugins, or copy `main.js` and `manifest.json`
 
 ## Usage
 
-A run button appears in the top-right corner of every `bash` block. Click it to run the command; click again to stop it. Output appears below the block.
+A run button appears in the top-right corner of every `bash` block. Click it to run the command; click again to stop it. Stop terminates the command and its child processes. Output appears below the block.
 
 ````md
 ```bash
@@ -44,4 +44,4 @@ make deploy VAULT=/path/to/vault # copies the built plugin to `VAULT/.obsidian/p
 
 MIT. See [LICENSE](LICENSE).
 
-Bundles [ansi-regex](https://github.com/chalk/ansi-regex), MIT © Sindre Sorhus.
+Bundles [ansi-regex](https://github.com/chalk/ansi-regex), MIT © Sindre Sorhus, and [tree-kill](https://github.com/pkrumins/tree-kill), MIT © Peter Krumins.
