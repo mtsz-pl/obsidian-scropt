@@ -48,4 +48,4 @@ This repository is the source of truth and is mirrored to [GitHub](https://githu
 
 MIT. See [LICENSE](LICENSE).
 
-Bundles [ansi-regex](https://github.com/chalk/ansi-regex), MIT © Sindre Sorhus, and [tree-kill](https://github.com/pkrumins/tree-kill), MIT © Peter Krumins.
+Bundles [ansi-regex](https://www.npmjs.com/package/ansi-regex), MIT © Sindre Sorhus, and [tree-kill](https://www.npmjs.com/package/tree-kill), MIT © Peter Krumins.

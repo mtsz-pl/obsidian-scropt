@@ -44,4 +44,4 @@ To repozytorium jest źródłem prawdy i jest kopiowane do [GitHub](https://gith
 
 MIT. Zobacz [LICENSE](LICENSE).
 
-Wtyczka zawiera [ansi-regex](https://github.com/chalk/ansi-regex), MIT © Sindre Sorhus, oraz [tree-kill](https://github.com/pkrumins/tree-kill), MIT © Peter Krumins.
+Wtyczka zawiera [ansi-regex](https://www.npmjs.com/package/ansi-regex), MIT © Sindre Sorhus, oraz [tree-kill](https://www.npmjs.com/package/tree-kill), MIT © Peter Krumins.
