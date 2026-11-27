@@ -5,6 +5,6 @@
 	"minAppVersion": "1.8.7",
 	"description": "Create buttons that run shell commands from your code blocks.",
 	"author": "mtsz.pl",
-	"authorUrl": "https://codeberg.org/mtsz/obsidian-scropt",
+	"authorUrl": "https://github.com/mtsz-pl",
 	"isDesktopOnly": true
 }

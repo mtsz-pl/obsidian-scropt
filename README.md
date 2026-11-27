@@ -1,17 +1,21 @@
 # Scropt
 
-[English](README.en.md)
+[Polski](README.pl.md)
 
-Uruchamiaj skrypty w Obsidianie. Działa tylko na komputerze.
+Run scripts in Obsidian. Desktop only.
 
 <details>
-<summary>Jak to wygląda</summary>
+<summary>What it looks like</summary>
 <img src="zrzut.png">
 </details>
 
-## Zasada działania
+## Installation
 
-Na każdym bloku `bash`, w prawym górnym rogu pojawia się przycisk uruchamiania. Kliknij, aby uruchomić polecenie; kliknij ponownie, aby je zatrzymać. Wynik pojawia się pod blokiem.
+Install **Scropt** from Community plugins, or copy `main.js` and `manifest.json` into `<vault>/.obsidian/plugins/scropt/` and enable it in Settings → Community plugins.
+
+## Usage
+
+A run button appears in the top-right corner of every `bash` block. Click it to run the command; click again to stop it. Output appears below the block.
 
 ````md
 ```bash
@@ -25,19 +29,19 @@ done
 ```
 ````
 
-## Budowanie i instalacja
+## Build
 
 ```sh
-make build # buduje plugin
-make deploy VAULT=/ścieżka/do/skarbca # kopiuje zbudowany plugin do `VAULT/.obsidian/plugins/scropt/`
+make build # builds the plugin
+make deploy VAULT=/path/to/vault # copies the built plugin to `VAULT/.obsidian/plugins/scropt/`
 ```
 
-## Bezpieczeństwo
+## Security
 
-**Scropt wykonuje dowolne polecenia powłoki pochodzące z notatek.** Nie ma okna potwierdzenia ani piaskownicy. Uruchamiaj tylko polecenia, które rozumiesz i którym ufasz. Polecenia działają z uprawnieniami Obsidiana.
+**Scropt executes arbitrary shell commands taken from your notes.** There is no confirmation dialog and no sandbox. Only run commands you understand and trust. Commands run with Obsidian's permissions.
 
-## Licencja
+## License
 
-MIT. Zobacz [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE).
 
-Wtyczka zawiera [ansi-regex](https://github.com/chalk/ansi-regex), MIT © Sindre Sorhus.
+Bundles [ansi-regex](https://github.com/chalk/ansi-regex), MIT © Sindre Sorhus.

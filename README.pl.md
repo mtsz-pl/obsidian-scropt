@@ -1,0 +1,43 @@
+# Scropt
+
+[English](README.md)
+
+Uruchamiaj skrypty w Obsidianie. Działa tylko na komputerze.
+
+<details>
+<summary>Jak to wygląda</summary>
+<img src="zrzut.png">
+</details>
+
+## Zasada działania
+
+Na każdym bloku `bash`, w prawym górnym rogu pojawia się przycisk uruchamiania. Kliknij, aby uruchomić polecenie; kliknij ponownie, aby je zatrzymać. Wynik pojawia się pod blokiem.
+
+````md
+```bash
+words=("to" "kto" "tutaj" "jest" "synem" "kogo?")
+i=0
+for word in "${words[@]}"; do
+	printf "%*s%s\n" "$((i * 2))" "" "$word"
+	((i++))
+	sleep 0.3
+done
+```
+````
+
+## Budowanie i instalacja
+
+```sh
+make build # buduje plugin
+make deploy VAULT=/ścieżka/do/skarbca # kopiuje zbudowany plugin do `VAULT/.obsidian/plugins/scropt/`
+```
+
+## Bezpieczeństwo
+
+**Scropt wykonuje dowolne polecenia powłoki pochodzące z notatek.** Nie ma okna potwierdzenia ani piaskownicy. Uruchamiaj tylko polecenia, które rozumiesz i którym ufasz. Polecenia działają z uprawnieniami Obsidiana.
+
+## Licencja
+
+MIT. Zobacz [LICENSE](LICENSE).
+
+Wtyczka zawiera [ansi-regex](https://github.com/chalk/ansi-regex), MIT © Sindre Sorhus.
