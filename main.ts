@@ -1,6 +1,7 @@
 import { FileSystemAdapter, Plugin, Notice, setIcon } from "obsidian";
 import { spawn, type ChildProcess } from "child_process";
 import { getTranslations } from "./i18n";
+import { AnsiStripper } from "./ansi";
 
 function resolveShell(command: string): [shell: string, args: string[]] {
 	if (process.platform === "win32") {
@@ -84,12 +85,15 @@ export default class Scropt extends Plugin {
 		});
 
 
+		const stdout = new AnsiStripper();
+		const stderr = new AnsiStripper();
+
 		child.stdout.on("data", (data: Buffer) => {
-			output.textContent += data.toString();
+			output.textContent += stdout.push(data.toString());
 		});
 
 		child.stderr.on("data", (data: Buffer) => {
-			output.textContent += data.toString();
+			output.textContent += stderr.push(data.toString());
 		});
 
 		child.on("error", error => {
@@ -98,6 +102,7 @@ export default class Scropt extends Plugin {
 
 		child.on("close", code => {
 			if (this.processes.get(container) === child) this.processes.delete(container);
+			if (output.textContent && !output.textContent.endsWith("\n")) output.textContent += "\n";
 			output.textContent += this.t.exitCode(code);
 		});
 	}
