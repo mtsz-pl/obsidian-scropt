@@ -6,12 +6,19 @@
 	"scripts": {
 		"dev": "npx --yes esbuild@0.17.3 main.ts --bundle --format=cjs --sourcemap=inline --watch --external:obsidian --external:child_process --outfile=main.js",
 		"build": "npx --yes esbuild@0.17.3 main.ts --bundle --minify --format=cjs --external:obsidian --external:child_process --outfile=main.js",
-		"deploy": "npm run build && mkdir -p ../Obsidian/Mateusz/.obsidian/plugins/scropt && cp main.js manifest.json ../Obsidian/Mateusz/.obsidian/plugins/scropt/"
+		"deploy": "npm run build && mkdir -p ../Obsidian/Mateusz/.obsidian/plugins/scropt && cp main.js manifest.json ../Obsidian/Mateusz/.obsidian/plugins/scropt/",
+		"lint": "eslint ."
 	},
 	"author": "mtsz.pl",
 	"license": "MIT",
+	"repository": {
+		"type": "git",
+		"url": "git+https://codeberg.org/mtsz/obsidian-scropt.git"
+	},
 	"devDependencies": {
 		"@types/node": "^26.6.11",
+		"eslint": "^9.39.5",
+		"eslint-plugin-obsidianmd": "^0.6.0",
 		"obsidian": "^1.14.4"
 	}
 }

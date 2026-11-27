@@ -1,16 +1,23 @@
 import { FileSystemAdapter, Plugin, Notice, setIcon } from "obsidian";
-import { spawn } from "child_process";
+import { spawn, type ChildProcess } from "child_process";
 
 export default class Scropt extends Plugin {
+	private processes = new Map<HTMLElement, ChildProcess>();
+
 	onload() {
 		const observer = new MutationObserver(() => this.addRunButtons());
-		observer.observe(document.body, { childList: true, subtree: true });
+		observer.observe(activeDocument.body, { childList: true, subtree: true });
 		this.register(() => observer.disconnect());
 		this.addRunButtons();
 	}
 
+	onunload() {
+		for (const process of this.processes.values()) process.kill("SIGTERM");
+		this.processes.clear();
+	}
+
 	private addRunButtons() {
-		document.querySelectorAll<HTMLElement>("pre.language-bash").forEach(pre => {
+		activeDocument.querySelectorAll<HTMLElement>("pre.language-bash").forEach(pre => {
 			if (pre.querySelector(".run-button")) return;
 			const code = pre.querySelector("code")?.textContent?.trim();
 			if (!code) return;
@@ -21,7 +28,7 @@ export default class Scropt extends Plugin {
 	}
 
 	private makeButton(cls: string, inset: string, label: string, icon: string): HTMLButtonElement {
-		const button = document.createElement("button");
+		const button = createEl("button");
 		button.className = cls + " copy-code-button";
 		button.style.setProperty("inset-inline-end", inset);
 		button.setAttribute("aria-label", label);
@@ -32,9 +39,12 @@ export default class Scropt extends Plugin {
 	}
 
 	private runCommand(command: string, container: HTMLElement) {
+		this.processes.get(container)?.kill("SIGTERM");
+		this.processes.delete(container);
+
 		container.querySelector("pre.run-output")?.remove();
-		const pre = document.createElement("pre");
-		const output = document.createElement("code");
+		const pre = createEl("pre");
+		const output = createEl("code");
 		pre.appendChild(output);
 		pre.className = "run-output";
 		output.textContent = "";
@@ -54,6 +64,7 @@ export default class Scropt extends Plugin {
 			cwd: adapter.getBasePath(),
 			stdio: ["ignore", "pipe", "pipe"]
 		});
+		this.processes.set(container, process);
 
 		const killButton = this.makeButton("kill-button", "30px", "Kill process", "square");
 		pre.appendChild(killButton);
@@ -63,11 +74,11 @@ export default class Scropt extends Plugin {
 		});
 
 
-		process.stdout.on("data", data => {
+		process.stdout.on("data", (data: Buffer) => {
 			output.textContent += data.toString();
 		});
 
-		process.stderr.on("data", data => {
+		process.stderr.on("data", (data: Buffer) => {
 			output.textContent += data.toString();
 		});
 
@@ -76,6 +87,7 @@ export default class Scropt extends Plugin {
 		});
 
 		process.on("close", code => {
+			if (this.processes.get(container) === process) this.processes.delete(container);
 			output.textContent += `Exit code: ${code}`;
 		});
 	}
