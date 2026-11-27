@@ -9,6 +9,17 @@ function stripAnsi(text: string): string {
 	return text.replace(ANSI_PATTERN, "");
 }
 
+const MAX_LINES = 100;
+
+function appendOutput(code: HTMLElement, text: string): void {
+	code.appendText(text);
+	const output = code.textContent ?? "";
+	const lines = output.split("\n");
+	const limit = output.endsWith("\n") ? MAX_LINES + 1 : MAX_LINES;
+
+	if (lines.length > limit) code.setText(lines.slice(-limit).join("\n"));
+}
+
 function resolveShell(command: string): [shell: string, args: string[]] {
 	if (process.platform === "win32") return [process.env.ComSpec || "cmd.exe", ["/c", command]];
 
@@ -101,19 +112,19 @@ export default class Scropt extends Plugin {
 		this.processes.set(codeBlock, child);
 		this.setRunButtonState(button, true);
 		child.stdout.on("data", (data: Buffer) => {
-			code.appendText(stripAnsi(data.toString()));
+			appendOutput(code, stripAnsi(data.toString()));
 		});
 		child.stderr.on("data", (data: Buffer) => {
-			code.appendText(stripAnsi(data.toString()));
+			appendOutput(code, stripAnsi(data.toString()));
 		});
 		child.on("error", error => {
-			code.appendText(error.message);
+			appendOutput(code, error.message);
 		});
 		child.on("close", exitCode => {
 			this.processes.delete(codeBlock);
 			this.setRunButtonState(button, false);
-			if (code.textContent && !code.textContent.endsWith("\n")) code.appendText("\n");
-			code.appendText(`${this.t.exitCode} ${exitCode}`);
+			if (code.textContent && !code.textContent.endsWith("\n")) appendOutput(code, "\n");
+			appendOutput(code, `${this.t.exitCode} ${exitCode}`);
 		});
 	}
 }
