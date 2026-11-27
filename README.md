@@ -1,5 +1,7 @@
 # Scropt
 
+[English](README.en.md)
+
 Uruchamiaj skrypty w Obsidianie. Działa tylko na komputerze.
 
 <details>
@@ -30,3 +32,13 @@ make lint # formatuje kod
 make build # buduje plugin
 make deploy VAULT=/ścieżka/do/skarbca # kopiuje zbudowany plugin do `VAULT/.obsidian/plugins/scropt/`
 ```
+
+## Bezpieczeństwo
+
+**Scropt wykonuje dowolne polecenia powłoki pochodzące z notatek.** Nie ma okna potwierdzenia ani piaskownicy. Uruchamiaj tylko polecenia, które rozumiesz i którym ufasz. Polecenia działają z uprawnieniami Obsidiana.
+
+## Licencja
+
+MIT. Zobacz [LICENSE](LICENSE).
+
+Wtyczka zawiera [ansi-regex](https://github.com/chalk/ansi-regex), MIT © Sindre Sorhus.
