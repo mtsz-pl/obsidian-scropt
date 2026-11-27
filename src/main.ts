@@ -8,7 +8,21 @@ const ANSI_PATTERN = ansiRegex();
 const MAX_LINES = 100;
 
 function appendOutput(code: HTMLElement, text: string): void {
-	code.appendText(text.replace(ANSI_PATTERN, ""));
+	const plain = text.replace(ANSI_PATTERN, "").replace(/\r\n/g, "\n");
+
+	if (plain.includes("\r")) {
+		const parts = plain.split("\r");
+		let rendered = (code.textContent ?? "") + parts[0];
+
+		for (let i = 1; i < parts.length; i++) {
+			const start = rendered.lastIndexOf("\n") + 1;
+			rendered = rendered.slice(0, start) + parts[i];
+		}
+
+		code.setText(rendered);
+	} else {
+		code.appendText(plain);
+	}
 
 	const output = code.textContent ?? "";
 	const lines = output.split("\n");
