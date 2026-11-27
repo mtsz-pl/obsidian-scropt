@@ -1,0 +1,17 @@
+{
+	"name": "scropt",
+	"version": "0.0.1",
+	"description": "Create buttons that run shell commands from your code blocks.",
+	"main": "main.js",
+	"scripts": {
+		"dev": "npx --yes esbuild@0.17.3 main.ts --bundle --format=cjs --sourcemap=inline --watch --external:obsidian --external:child_process --outfile=main.js",
+		"build": "npx --yes esbuild@0.17.3 main.ts --bundle --minify --format=cjs --external:obsidian --external:child_process --outfile=main.js",
+		"deploy": "npm run build && mkdir -p ../Obsidian/Mateusz/.obsidian/plugins/scropt && cp main.js manifest.json ../Obsidian/Mateusz/.obsidian/plugins/scropt/"
+	},
+	"author": "mtsz.pl",
+	"license": "MIT",
+	"devDependencies": {
+		"@types/node": "^26.6.11",
+		"obsidian": "^1.14.4"
+	}
+}
