@@ -1,7 +1,13 @@
-import { Plugin, setIcon, type FileSystemAdapter } from "obsidian";
+import { Plugin, setIcon, setTooltip, type FileSystemAdapter } from "obsidian";
 import { spawn, type ChildProcess } from "child_process";
+import ansiRegex from "ansi-regex";
 import { getTranslations } from "./i18n";
-import { AnsiStripper } from "./ansi";
+
+const ANSI_PATTERN = ansiRegex();
+
+function stripAnsi(text: string): string {
+	return text.replace(ANSI_PATTERN, "");
+}
 
 function resolveShell(command: string): [shell: string, args: string[]] {
 	if (process.platform === "win32") return [process.env.ComSpec || "cmd.exe", ["/c", command]];
@@ -12,9 +18,8 @@ function createButton(cls: string, inset: string, label: string, icon: string): 
 	const button = createEl("button");
 	button.className = cls + " copy-code-button";
 	button.style.setProperty("inset-inline-end", inset);
-	button.setAttribute("aria-label", label);
-	button.setAttribute("data-tooltip", label);
 	button.type = "button";
+	setTooltip(button, label);
 	setIcon(button, icon);
 	return button;
 }
@@ -64,16 +69,12 @@ export default class Scropt extends Plugin {
 
 	private setRunButtonState(button: HTMLButtonElement, running: boolean) {
 		const label = running ? this.t.stopProcess : this.t.runCommand;
-		button.setAttribute("aria-label", label);
-		button.setAttribute("data-tooltip", label);
+		setTooltip(button, label);
 		button.empty();
 		setIcon(button, running ? "square" : "terminal");
 	}
 
 	private runCommand(command: string, codeBlock: HTMLElement, button: HTMLButtonElement) {
-		this.processes.get(codeBlock)?.kill("SIGTERM");
-		this.processes.delete(codeBlock);
-
 		const previous = codeBlock.nextElementSibling;
 		if (previous?.matches("pre.run-output")) previous.remove();
 
@@ -91,15 +92,12 @@ export default class Scropt extends Plugin {
 		this.processes.set(codeBlock, child);
 		this.setRunButtonState(button, true);
 
-		const stdout = new AnsiStripper();
-		const stderr = new AnsiStripper();
-
 		child.stdout.on("data", (data: Buffer) => {
-			code.appendText(stdout.push(data.toString()));
+			code.appendText(stripAnsi(data.toString()));
 		});
 
 		child.stderr.on("data", (data: Buffer) => {
-			code.appendText(stderr.push(data.toString()));
+			code.appendText(stripAnsi(data.toString()));
 		});
 
 		child.on("error", error => {
@@ -107,10 +105,8 @@ export default class Scropt extends Plugin {
 		});
 
 		child.on("close", exitCode => {
-			if (this.processes.get(codeBlock) === child) {
-				this.processes.delete(codeBlock);
-				this.setRunButtonState(button, false);
-			}
+			this.processes.delete(codeBlock);
+			this.setRunButtonState(button, false);
 			if (code.textContent && !code.textContent.endsWith("\n")) code.appendText("\n");
 			code.appendText(this.t.exitCode(exitCode));
 		});
