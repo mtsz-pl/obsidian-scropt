@@ -36,8 +36,8 @@ function killProcess(child: ChildProcess): void {
 
 	if (!pid) return;
 
-	treeKill(pid, "SIGTERM", () => {});
-	setTimeout(() => treeKill(pid, "SIGKILL", () => {}), 2000);
+	treeKill(pid, "SIGTERM", () => { });
+	window.setTimeout(() => treeKill(pid, "SIGKILL", () => { }), 2000);
 }
 
 function resolveShell(command: string): [shell: string, args: string[]] {
